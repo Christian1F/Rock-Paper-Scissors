@@ -3,9 +3,71 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rock Paper Scissors</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="index.js" defer></script>
 </head>
 <body>
-    <script src="index.js"></script>
+
+    <main class="game-container">
+
+        <h1>Rock, Paper, Scissors</h1>
+        <p class="subtitle">Player vs Computer</p>
+
+        <section class="scoreboard">
+
+            <div class="score-card">
+                <h2>Your Score</h2>
+                <p id="human-score">0</p>
+            </div>
+
+            <div class="score-card">
+                <h2>Computer Score</h2>
+                <p id="computer-score">0</p>
+            </div>
+
+        </section>
+
+        <p id="round-counter">Round 1 of 3</p>
+
+        <section class="battle-area">
+
+            <div>
+                <h3>Your Choice</h3>
+                <p id="human-choice">?</p>
+            </div>
+
+            <div>
+                <h3>Computer Choice</h3>
+                <p id="computer-choice">?</p>
+            </div>
+
+        </section>
+
+        <p id="result">Choose your weapon!</p>
+
+        <section class="choices">
+
+            <button class="choice-btn" data-choice="rock">
+                ✊ Rock
+            </button>
+
+            <button class="choice-btn" data-choice="paper">
+                ✋ Paper
+            </button>
+
+            <button class="choice-btn" data-choice="scissors">
+                ✌️ Scissors
+            </button>
+
+        </section>
+
+        <h2 id="game-winner"></h2>
+
+        <button id="restart-btn">Restart Game</button>
+
+    </main>
+
 </body>
 </html>

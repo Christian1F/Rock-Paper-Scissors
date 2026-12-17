@@ -1,5 +1,29 @@
+
+// Global game variables
 let humanScore = 0;
 let computerScore = 0;
+let currentRound = 0;
+const maxRounds = 3;
+
+// Connect JavaScript to HTML elements
+const humanScoreDisplay = document.getElementById("human-score");
+const computerScoreDisplay = document.getElementById("computer-score");
+const humanChoiceDisplay = document.getElementById("human-choice");
+const computerChoiceDisplay = document.getElementById("computer-choice");
+const roundCounter = document.getElementById("round-counter");
+const resultDisplay = document.getElementById("result");
+const gameWinner = document.getElementById("game-winner");
+const restartButton = document.getElementById("restart-btn");
+const choiceButtons = document.querySelectorAll(".choice-btn");
+
+// Choice symbols
+const symbols = {
+    rock: "✊",
+    paper: "✋",
+    scissors: "✌️"
+};
+
+// Generate computer choice
 function getComputerChoice() {
     let randomNumber = Math.random();
 
@@ -12,29 +36,12 @@ function getComputerChoice() {
     }
 }
 
-
-function getHumanChoice() {
-    let choice = prompt("Choose rock, paper, or scissors:");
-
-    if (choice === null) {
-        return null;
-    }
-
-    choice = choice.toLowerCase().trim();
-
-    if (choice === "rock" || choice === "paper" || choice === "scissors") {
-        return choice;
-    } else {
-        alert("Invalid choice. Please try again.");
-        return getHumanChoice();
-    }
-}
-
-
+// Determine round winner
 function playRound(humanChoice, computerChoice) {
     humanChoice = humanChoice.toLowerCase();
 
     if (humanChoice === computerChoice) {
+        resultDisplay.className = "tie";
         return "It's a tie!";
     }
 
@@ -44,44 +51,103 @@ function playRound(humanChoice, computerChoice) {
         (humanChoice === "scissors" && computerChoice === "paper")
     ) {
         humanScore++;
+        resultDisplay.className = "win";
         return `You win! ${humanChoice} beats ${computerChoice}`;
     } else {
         computerScore++;
+        resultDisplay.className = "lose";
         return `You lose! ${computerChoice} beats ${humanChoice}`;
     }
 }
 
-function playGame() {
-    humanScore = 0;
-    computerScore = 0;
+// Update scoreboard
+function updateScoreboard() {
+    humanScoreDisplay.textContent = humanScore;
+    computerScoreDisplay.textContent = computerScore;
+}
 
-    for (let round = 1; round <= 3; round++) {
-        console.log(`Round ${round} of 3`);
-
-        let humanChoice = getHumanChoice();
-
-        if (humanChoice === null) {
-            return "Game canceled.";
-        }
-
-        let computerChoice = getComputerChoice();
-
-        console.log("Human choice:", humanChoice);
-        console.log("Computer choice:", computerChoice);
-
-        console.log(playRound(humanChoice, computerChoice));
-
-        console.log("Human Score:", humanScore);
-        console.log("Computer Score:", computerScore);
+// Play the game
+function playGame(humanChoice) {
+    if (currentRound >= maxRounds) {
+        return;
     }
 
-    if (humanScore > computerScore) {
-        return "You win the game!";
-    } else if (computerScore > humanScore) {
-        return "You lose the game!";
+    const computerChoice = getComputerChoice();
+
+    currentRound++;
+
+    humanChoiceDisplay.textContent = symbols[humanChoice];
+    computerChoiceDisplay.textContent = symbols[computerChoice];
+
+    const result = playRound(humanChoice, computerChoice);
+
+    resultDisplay.textContent = result;
+
+    updateScoreboard();
+
+    console.log(`Round ${currentRound}: ${result}`);
+
+    if (currentRound === maxRounds) {
+        endGame();
     } else {
-        return "The game is a tie!";
+        roundCounter.textContent =
+            `Round ${currentRound + 1} of ${maxRounds}`;
     }
 }
 
-console.log(playGame());
+// Declare overall winner
+function endGame() {
+    roundCounter.textContent = "Game completed!";
+
+    if (humanScore > computerScore) {
+        gameWinner.textContent = "You win the game!";
+        gameWinner.className = "win";
+    } else if (computerScore > humanScore) {
+        gameWinner.textContent = "You lose the game!";
+        gameWinner.className = "lose";
+    } else {
+        gameWinner.textContent = "The game is a tie!";
+        gameWinner.className = "tie";
+    }
+
+    choiceButtons.forEach(function(button) {
+        button.disabled = true;
+    });
+
+    console.log(gameWinner.textContent);
+}
+
+// Restart game
+function restartGame() {
+    humanScore = 0;
+    computerScore = 0;
+    currentRound = 0;
+
+    updateScoreboard();
+
+    humanChoiceDisplay.textContent = "?";
+    computerChoiceDisplay.textContent = "?";
+
+    roundCounter.textContent = "Round 1 of 3";
+
+    resultDisplay.textContent = "Choose your weapon!";
+    resultDisplay.className = "";
+
+    gameWinner.textContent = "";
+    gameWinner.className = "";
+
+    choiceButtons.forEach(function(button) {
+        button.disabled = false;
+    });
+}
+
+// Listen for player button clicks
+choiceButtons.forEach(function(button) {
+    button.addEventListener("click", function() {
+        const humanChoice = button.dataset.choice;
+        playGame(humanChoice);
+    });
+});
+
+// Listen for restart button click
+restartButton.addEventListener("click", restartGame);
